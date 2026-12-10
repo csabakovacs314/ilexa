@@ -3,6 +3,11 @@
 Console releases, newest first. Generated from `RELEASES.json` by
 `tools/gen-changelog.py` -- edit the notes there, not here.
 
+## 1.0.38 (Tisza) — 2026-12-10
+`feature`
+
+Per-account outbound sending limit (default 100 recipients/hour), and a new Login protection card on the Postfix tab: login on port 25 can be turned off, addresses that keep guessing passwords are blocked over a week-long window, accounts that never send can be made receive-only, and an email alert is sent on a suspected break-in, a targeted account or a sending-limit hit. Turn the features on from the card.
+
 ## 1.0.37 (Tisza) — 2026-11-26
 `fix`
 
