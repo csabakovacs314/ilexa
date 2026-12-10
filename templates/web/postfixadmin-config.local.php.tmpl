@@ -83,3 +83,9 @@ $CONF['domain_in_mailbox'] = 'YES';
 // (modules/50-web.sh) sets it for every domain this installer creates, using
 // the same PASSWORD_EXPIRY_DAYS answer this flag is derived from.
 $CONF['password_expiration'] = '@@PASSWORD_EXPIRATION_ENABLED@@';
+
+// Per-mailbox "SMTP active" switch: off = the account can still receive and
+// read mail but cannot send (a receive-only account cannot be abused for spam
+// even if its password is guessed). Only meaningful together with the
+// smtp_active condition in templates/dovecot/dovecot-sql.conf.ext.tmpl.
+$CONF['smtp_active_flag'] = 'YES';

@@ -2,6 +2,12 @@
 driver = mysql
 default_pass_scheme = CRYPT
 connect = host=127.0.0.1 dbname=postfix user=@@DB_USER@@ password=@@DB_PASSWORD@@
-password_query = SELECT username AS user, password FROM mailbox WHERE username='%u' AND active='1'
+# Sending (Postfix SASL, %s = smtp) additionally needs mailbox.smtp_active, so
+# an account can be receive-only: it still reads mail but a stolen or guessed
+# password cannot send with it. Toggled per mailbox in PostfixAdmin
+# (smtp_active_flag). Deliberately stricter than PostfixAdmin's DOVECOT.txt
+# example, which checks smtp_active INSTEAD of active for smtp and so lets a
+# deactivated mailbox keep sending.
+password_query = SELECT username AS user, password FROM mailbox WHERE username='%u' AND active='1' AND ('%s' <> 'smtp' OR smtp_active='1')
 user_query = SELECT maildir, @@MAIL_UID@@ AS uid, @@MAIL_GID@@ AS gid@@QUOTA_FIELD@@ FROM mailbox WHERE username='%u' AND active='1'
 iterate_query = SELECT username AS user FROM mailbox WHERE active='1'

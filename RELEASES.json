@@ -1,8 +1,30 @@
 {
     "schema": 1,
-    "serial": 38,
+    "serial": 39,
     "channel": "stable",
     "releases": [
+        {
+            "version": "1.0.38",
+            "codename": "Tisza",
+            "tag": "v1.0.38",
+            "released_at": "2026-12-10",
+            "commit": "c9dfe75",
+            "severity": "feature",
+            "requires_installer": false,
+            "min_upgrade_from": "0.0.0",
+            "schema_version": {
+                "mysql": 1,
+                "iocs": 2,
+                "logins": 3
+            },
+            "app_tarball": {
+                "path": "assets/ilexa-app.tar.gz",
+                "sha256": "a0cb6601b95a6abcc2bffa2e9c3f654c0a5c243b69bf52abcb195c58663aded5",
+                "size": 2085904
+            },
+            "notes_hu": "Kimen\u0151 k\u00fcld\u00e9si korl\u00e1t fi\u00f3konk\u00e9nt (alapb\u00f3l 100 c\u00edmzett/\u00f3ra), \u00faj Bejelentkez\u00e9s-v\u00e9delem k\u00e1rtya a Postfix f\u00fcl\u00f6n: a 25-\u00f6s porton a bejelentkez\u00e9s kikapcsolhat\u00f3, a jelsz\u00f3pr\u00f3b\u00e1lgat\u00f3 c\u00edmek egy h\u00e9tre visszamen\u0151leg tilt\u00f3list\u00e1ra ker\u00fclnek, a nem k\u00fcld\u0151 fi\u00f3kok csak fogad\u00f3ra \u00e1ll\u00edthat\u00f3k, \u00e9s e-mail riaszt\u00e1s j\u00f6n felt\u00f6r\u00e9s gyan\u00fajakor, c\u00e9lzott fi\u00f3kn\u00e1l vagy a k\u00fcld\u00e9si korl\u00e1t el\u00e9r\u00e9sekor. A funkci\u00f3k a k\u00e1rty\u00e1n kapcsolhat\u00f3k be.",
+            "notes_en": "Per-account outbound sending limit (default 100 recipients/hour), and a new Login protection card on the Postfix tab: login on port 25 can be turned off, addresses that keep guessing passwords are blocked over a week-long window, accounts that never send can be made receive-only, and an email alert is sent on a suspected break-in, a targeted account or a sending-limit hit. Turn the features on from the card."
+        },
         {
             "version": "1.0.37",
             "codename": "Tisza",
@@ -774,6 +796,6 @@
             "notes_en": "Baseline release: version display, update checking, database migration framework."
         }
     ],
-    "latest": "1.0.37",
-    "generated_at": "2026-11-26T15:08:35Z"
+    "latest": "1.0.38",
+    "generated_at": "2026-12-10T21:19:18Z"
 }

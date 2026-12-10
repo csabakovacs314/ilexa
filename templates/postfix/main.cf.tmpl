@@ -10,7 +10,12 @@ smtpd_banner = $myhostname ESMTP
 biff = no
 
 # --- SASL (Dovecot) ---
-smtpd_sasl_auth_enable = yes
+# Off here = off on port 25. Mail clients log in on 587/465, which switch it on
+# for themselves in master.cf (with smtpd_client_auth_rate_limit). Port 25 is
+# for server-to-server mail and has no such limit; on the reference host no account or
+# device logged in there in three months while it still attracted password
+# guessing (turned off there 2026-12-10).
+smtpd_sasl_auth_enable = no
 broken_sasl_auth_clients = yes
 smtpd_sasl_type = dovecot
 smtpd_sasl_path = private/auth

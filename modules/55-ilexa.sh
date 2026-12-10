@@ -203,6 +203,49 @@ elif [ "$DRY_RUN" = 1 ]; then
   log_info "[dry-run] would enable keyless IOC lookups (hrbl mailspike urlvet) if unconfigured"
 fi
 
+# Seed the per-account outbound sending limit (100 recipients/hour, 500 for
+# accounts the operator later marks as bulk senders in Rendszer). Without it a
+# single stolen mailbox password sends without bound: rspamd gives
+# authenticated mail "no action", and Fail2Ban cannot help because the logins
+# succeed (on the reference host a dormant account sent thousands before
+# the hosting provider noticed).
+#
+# Seeded here and only here, so it is a property of a NEW install: this sits
+# below step_guard, and ratelimit-init itself does nothing when
+# /etc/ilexa/ratelimit.conf exists or local.d/ratelimit.conf carries
+# hand-written rates. An existing host is never switched on by an update --
+# its console shows the card as "not turned on" and the operator decides,
+# because a limit imposed unasked could start refusing an established
+# newsletter account's mail. The helper validates with rspamadm configtest and
+# reverts its own write on failure; a failure here is a warning, not fatal.
+if [ "$DRY_RUN" = 1 ]; then
+  log_info "[dry-run] would seed the outbound sending limit (100/hour per account) if unconfigured"
+elif [ ! -x /usr/local/sbin/qa-rspamd-modules.sh ] || ! command -v rspamadm >/dev/null 2>&1; then
+  log_warn "outbound sending limit not seeded (rspamd or its helper is missing) — turn it on later in Rendszer"
+elif _rl_out="$(/usr/local/sbin/qa-rspamd-modules.sh ratelimit-init 100 500 2>&1)"; then
+  log_info "outbound sending limit: ${_rl_out#*: }"
+else
+  log_warn "could not seed the outbound sending limit (${_rl_out:-no output}) — turn it on later in Rendszer"
+fi
+unset _rl_out
+
+# Login alerts (qa-login-watch.py): break-in signs, targeted accounts, the
+# outbound limit. On for a new install; mail goes to the alert recipient set
+# in the console (until then alerts are only listed there). Same command the
+# console's Save button runs; it also creates the cron entry. An existing
+# host keeps whatever its operator chose (below step_guard, and the helper
+# only overwrites the settings file when asked).
+if [ "$DRY_RUN" = 1 ]; then
+  log_info "[dry-run] would turn on login alerts (qa-alerts-config.sh login-alerts-set)"
+elif [ -x /usr/local/sbin/qa-alerts-config.sh ] && [ -x /usr/local/sbin/qa-login-watch.py ] && [ ! -e /etc/ilexa/login-alerts.conf ]; then
+  if _la_out="$(/usr/local/sbin/qa-alerts-config.sh login-alerts-set 1 50 10 1 1 2>&1)"; then
+    log_info "login alerts on (break-in, targeted account, sending limit)"
+  else
+    log_warn "could not turn on login alerts (${_la_out:-no output}) — turn them on in Settings > Postfix > Login protection"
+  fi
+  unset _la_out
+fi
+
 # cron-alert.sh is a general-purpose "run this, journal it, mail on hard
 # failure" wrapper -- not OTX-specific, even though it lives under
 # assets/otx/ (its first, historical consumer). It must be installed here,

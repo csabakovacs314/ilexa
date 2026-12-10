@@ -103,5 +103,29 @@ fi
 
 svc_enable fail2ban
 
+# Slow password guessing: block an address on the SMTP login ports (465/587)
+# once it fails 5 logins within 7 days, unless a login from it ever succeeded
+# in that window. Not a Fail2Ban jail on purpose -- jails keep failure counts
+# in memory and lose them at every restart (firewalld-reload.sh restarts the
+# banning jails nightly), so a week-long window never builds up. The script
+# (update-sasl-guess-block.sh, from the console bundle via 55-ilexa) counts
+# from the mail log files and keeps its own firewalld ipsets.
+# Turned on through the same helper command the console's Login protection
+# card uses; it writes the settings file and the cron entry and runs once
+# (creating the ipsets and drop rules). Never re-run on an existing host:
+# step_guard above, and the operator may have turned it off.
+if [ "$DRY_RUN" = 1 ]; then
+  log_info "[dry-run] would turn on the password-guesser blocklist (qa-feeds-config.sh guessblock-on)"
+elif [ -x /usr/local/sbin/qa-feeds-config.sh ] && [ -x /usr/local/sbin/update-sasl-guess-block.sh ]; then
+  if _gb_out="$(/usr/local/sbin/qa-feeds-config.sh guessblock-on 2>&1)"; then
+    log_info "password-guesser blocklist on: ${_gb_out#OK }"
+  else
+    log_warn "could not turn on the password-guesser blocklist (${_gb_out:-no output}) — turn it on in Settings > Postfix > Login protection"
+  fi
+  unset _gb_out
+else
+  log_warn "password-guesser blocklist not set up (console helpers missing) — turn it on later in the console"
+fi
+
 mark_done 65-fail2ban
 log_info "fail2ban configured (ssh port $SSH_PORT)"
